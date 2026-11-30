@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import Mock
-from voice_to_soap.audio_demo import group_words, facts_with_source_ids, infer_demo_roles
+from voice_to_soap.audio_demo import group_words, facts_with_source_ids, infer_demo_roles, select_evidence_in_pages
 
 
 class AudioDemoTests(unittest.TestCase):
@@ -42,3 +42,19 @@ class AudioDemoTests(unittest.TestCase):
         self.assertEqual(updated[0]['role'],'patient')
         self.assertEqual(assignments[0]['evidence'],['U1'])
         self.assertEqual(assignments[0]['speaker_id'],'speaker_0')
+
+    def test_evidence_pages_visit_every_source_without_truncation(self):
+        sources=[{'id':f'U{i}','text_raw':f'Utterance {i}.'} for i in range(55)]
+        visited=[]
+        def call(system,user):
+            import json
+            page=json.loads(user)['utterances'];visited.extend(u['id'] for u in page)
+            return {'utterance_ids':[page[0]['id']]}
+        result=select_evidence_in_pages(call,'select',{'utterances':sources,'note_span':{'text':'test'}},page_size=24)
+        self.assertEqual(visited,[u['id'] for u in sources])
+        self.assertEqual(result['utterance_ids'],['U0','U24','U48'])
+
+    def test_paged_selection_rejects_off_page_source(self):
+        with self.assertRaises(ValueError):
+            select_evidence_in_pages(lambda s,u:{'utterance_ids':['U99']},'select',
+                {'utterances':[{'id':'U1','text_raw':'Text'}],'note_span':{'text':'test'}})

@@ -93,6 +93,18 @@ evidence IDs. Malformed or ungrounded role assignments remain unknown rather
 than aborting the note pipeline or borrowing reference roles. The failed attempt
 is retained privately and does not count as a successful demonstration.
 
+The next attempt assigned both roles and generated a genuine four-section note,
+but the 5k-token all-source linker exceeded T4 activation memory despite splitting
+full FP16 weights across two cards. Its 23 unresolved audits and unchanged note
+are preserved. The corrected audio-demo linker processes **all** source records
+in 24-utterance pages, combines candidate IDs, and selects at most six final
+sources. This is a separate paged retrieval protocol, not a rerun of the earlier
+ten-note audit protocol. It does not truncate or filter the original transcript.
+The note and roles can be resumed unchanged with `--resume-generated` after
+checking input hashes, source records, adapter identity and original generation.
+An audit with unresolved technical failures is marked `audit_incomplete`, not
+presented as the completed report example. No clean verdict is guaranteed.
+
 The intended continuation is acoustic diarization, speaker-role interpretation,
 source-linked utterance construction, candidate extraction, the trained
 transcript-conditioned Qwen7B adapter, and the post-generation evidence audit.
