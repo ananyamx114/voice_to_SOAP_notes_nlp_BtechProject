@@ -96,6 +96,41 @@ and role interpretation, not the reference dialogue. Unknown/ambiguous roles
 must stay visible. The frozen reference can be used afterward for separately
 labeled analysis, never as an inference input.
 
+Build the source records without reading reference transcripts:
+
+```bash
+.venv/bin/python scripts/build_demo_utterances.py \
+  --asr .local/audio-demo-20261130/asr/betrac-dev-dialog_0060_0121/asr.json \
+  --diarization .local/audio-demo-20261130/diarization.json \
+  --outdir .local/audio-demo-20261130
+```
+
+The builder checks word identities and real timestamps, assigns canonical `W`
+word IDs and `U` grouped-utterance IDs, and records every contributing word ID.
+It retains uncertain speaker assignments rather than borrowing gold labels.
+The selected full SOAP adapter is distributed privately or reproduced using the
+published training scripts; never substitute a different task/base adapter.
+On the GPU host, with the verified adapter and only these source records:
+
+```bash
+python scripts/demo_qwen.py --utterances utterances.pre-role.json \
+  --adapter /path/to/verified/direct/selected-adapter --outdir demo-output
+```
+
+After returning and verifying all cloud outputs, render the executed case:
+
+```bash
+.venv/bin/python scripts/render_audio_demo.py \
+  --local-root .local/audio-demo-20261130 \
+  --cloud-root /path/to/verified/demo-output \
+  --outdir .local/audio-demo-20261130/report
+```
+
+This creates a private Markdown report, evidence-link CSV, aggregate summary and
+self-contained HTML audio viewer. Clicking source IDs seeks to their original
+audio time. It requires completed outputs and retains the pending-approval
+label. It cannot manufacture a successful run or a clinical approval decision.
+
 At publication of this preparation workflow, that single-encounter continuation
 has **not yet completed**. Real diarization dependencies/model assets and cloud
 inference must be verified. Keep stage status and limitations explicit. The
