@@ -110,6 +110,10 @@ object form, and accepts only a bare **empty** array as an unambiguous no-eviden
 selection, recording that serialization normalization. Non-empty arrays and
 invalid IDs remain failures. Raw responses are retained, and semantic verdict
 parsing is not relaxed. Original generated note text remains unchanged.
+The paged selector permits one bounded formatting retry for invalid counts,
+duplicate/off-page IDs or malformed responses. It retains the same source and
+span and records the initial error; a second violation remains unresolved.
+It does not retry unfavorable semantic verdicts or rewrite the generated note.
 
 The intended continuation is acoustic diarization, speaker-role interpretation,
 source-linked utterance construction, candidate extraction, the trained

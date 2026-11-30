@@ -62,3 +62,16 @@ class AudioDemoTests(unittest.TestCase):
     def test_only_empty_selection_array_is_normalized(self):
         self.assertEqual(parse_demo_link_response('[]')['utterance_ids'],[])
         with self.assertRaises(ValueError):parse_demo_link_response('["U999"]')
+
+    def test_selector_retries_invalid_count_once_without_altering_source(self):
+        import json
+        source=[{'id':f'U{i}','text_raw':f'Text {i}'} for i in range(8)]
+        calls=[]
+        def call(system,user):
+            calls.append(json.loads(user))
+            return {'utterance_ids':[s['id'] for s in source[:7 if len(calls)==1 else 6]]}
+        result=select_evidence_in_pages(call,'select',{'utterances':source,'note_span':{'text':'fixed'}})
+        self.assertEqual(len(calls),2)
+        self.assertEqual(calls[0],calls[1])
+        self.assertEqual(len(result['utterance_ids']),6)
+        self.assertEqual(len(result['format_retries']),1)

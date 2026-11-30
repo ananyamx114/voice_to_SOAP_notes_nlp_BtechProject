@@ -131,23 +131,37 @@ def select_evidence_in_pages(complete_json, system, payload, page_size=24):
                 or len(set(ids))!=len(ids)):
             raise ValueError('Paged evidence selection returned invalid, duplicate or off-page IDs')
         return ids
+    retries=[]
+    def request(prompt, subset, stage):
+        request_payload={**payload,'utterances':subset}
+        allowed={u['id'] for u in subset}
+        try:
+            response=complete_json(prompt,json.dumps(request_payload,ensure_ascii=False))
+            return response,validate(response,allowed)
+        except ValueError as exc:
+            retries.append({'stage':stage,'error':str(exc),'attempt':1})
+            response=complete_json(prompt+' FORMAT CORRECTION: the previous response violated the '
+                'selection contract. Return an object with at most SIX distinct utterance_ids, '
+                'all present in this source page. Select the strongest relevant sources; never '
+                'invent an ID. For no relevant evidence use {"utterance_ids": []}. '
+                'This is a formatting retry, not a request for a different clinical conclusion.',
+                json.dumps(request_payload,ensure_ascii=False))
+            return response,validate(response,allowed)
     candidates=[];page_ids=[];normalizations=[]
     for offset in range(0,len(sources),page_size):
         page=sources[offset:offset+page_size];allowed={u['id'] for u in page}
-        result=complete_json(system+' This request contains ONE source page. Select only IDs from this page. '
+        result,ids=request(system+' This request contains ONE source page. Select only IDs from this page. '
             'For no relevant evidence return exactly {"utterance_ids": []}, never a bare array. '
             'Do not select an unrelated source just to fill the list.',
-            json.dumps({**payload,'utterances':page},ensure_ascii=False))
-        ids=validate(result,allowed)
+            page,f'page-{len(page_ids)}')
         if result.get('serialization_normalization'):
             normalizations.append({'page':len(page_ids),'kind':result['serialization_normalization']})
         candidates.extend(i for i in ids if i not in candidates);page_ids.append([u['id'] for u in page])
     selected=candidates
     if len(candidates)>6:
         subset=[u for u in sources if u['id'] in set(candidates)]
-        result=complete_json(system+' Select the strongest relevant evidence from these candidates, '
+        result,selected=request(system+' Select the strongest relevant evidence from these candidates, '
             'including conflicting evidence. Return at most six IDs, without inventing IDs.',
-            json.dumps({**payload,'utterances':subset},ensure_ascii=False))
-        selected=validate(result,set(candidates))
+            subset,'final-selection')
     return {'utterance_ids':selected,'page_source_ids':page_ids,'candidate_ids':candidates,
-            'serialization_normalizations':normalizations}
+            'serialization_normalizations':normalizations,'format_retries':retries}
