@@ -104,6 +104,12 @@ The note and roles can be resumed unchanged with `--resume-generated` after
 checking input hashes, source records, adapter identity and original generation.
 An audit with unresolved technical failures is marked `audit_incomplete`, not
 presented as the completed report example. No clean verdict is guaranteed.
+Paged selection initially removed the memory failure but returned bare empty
+arrays for irrelevant pages. The selector now explicitly requests the empty
+object form, and accepts only a bare **empty** array as an unambiguous no-evidence
+selection, recording that serialization normalization. Non-empty arrays and
+invalid IDs remain failures. Raw responses are retained, and semantic verdict
+parsing is not relaxed. Original generated note text remains unchanged.
 
 The intended continuation is acoustic diarization, speaker-role interpretation,
 source-linked utterance construction, candidate extraction, the trained

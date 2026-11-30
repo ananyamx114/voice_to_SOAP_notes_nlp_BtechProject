@@ -11,7 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from voice_to_soap.aci_soap import SYSTEM_PROMPT, SOAP_SECTIONS
-from voice_to_soap.audio_demo import facts_with_source_ids, infer_demo_roles, select_evidence_in_pages
+from voice_to_soap.audio_demo import facts_with_source_ids, infer_demo_roles, select_evidence_in_pages, parse_demo_link_response
 from voice_to_soap.evidence_audit import audit_note_spans
 from voice_to_soap.io_utils import write_json
 from voice_to_soap.llm import parse_json
@@ -95,7 +95,7 @@ class Backend:
                     {k: u[k] for k in ("id", "role", "speaker_id", "text_raw") if k in u}
                     for u in payload["utterances"]]
                 selected=select_evidence_in_pages(
-                    lambda s,u:parse_json(self.complete(s,u,budget=256)),system,payload)
+                    lambda s,u:parse_demo_link_response(self.complete(s,u,budget=256)),system,payload)
                 key=hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
                 write_json(self.output/'retrieval-pages'/(key+'.json'),selected)
                 return selected

@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import Mock
-from voice_to_soap.audio_demo import group_words, facts_with_source_ids, infer_demo_roles, select_evidence_in_pages
+from voice_to_soap.audio_demo import group_words, facts_with_source_ids, infer_demo_roles, select_evidence_in_pages, parse_demo_link_response
 
 
 class AudioDemoTests(unittest.TestCase):
@@ -58,3 +58,7 @@ class AudioDemoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             select_evidence_in_pages(lambda s,u:{'utterance_ids':['U99']},'select',
                 {'utterances':[{'id':'U1','text_raw':'Text'}],'note_span':{'text':'test'}})
+
+    def test_only_empty_selection_array_is_normalized(self):
+        self.assertEqual(parse_demo_link_response('[]')['utterance_ids'],[])
+        with self.assertRaises(ValueError):parse_demo_link_response('["U999"]')

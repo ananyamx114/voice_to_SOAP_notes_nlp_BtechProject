@@ -5,6 +5,22 @@ from .audio import assign_speakers
 from .clinical_facts import extract_clinical_facts
 
 
+def parse_demo_link_response(raw):
+    """Only an empty bare array has an unambiguous no-evidence interpretation.
+
+    Keep non-empty arrays invalid and semantic-judgment parsing unchanged.
+    Raw responses are preserved by the inference backend before this function.
+    """
+    from .llm import parse_json
+    try:
+        value=json.loads(raw)
+    except ValueError:
+        return parse_json(raw)
+    if isinstance(value,list) and not value:
+        return {'utterance_ids':[],'serialization_normalization':'bare_empty_array'}
+    return parse_json(raw)
+
+
 def group_words(words, diarization_segments):
     tagged = assign_speakers(words, diarization_segments)
     utterances, current = [], []
@@ -115,13 +131,16 @@ def select_evidence_in_pages(complete_json, system, payload, page_size=24):
                 or len(set(ids))!=len(ids)):
             raise ValueError('Paged evidence selection returned invalid, duplicate or off-page IDs')
         return ids
-    candidates=[];page_ids=[]
+    candidates=[];page_ids=[];normalizations=[]
     for offset in range(0,len(sources),page_size):
         page=sources[offset:offset+page_size];allowed={u['id'] for u in page}
         result=complete_json(system+' This request contains ONE source page. Select only IDs from this page. '
-            'Return an empty list if none is relevant; do not select an unrelated source just to fill the list.',
+            'For no relevant evidence return exactly {"utterance_ids": []}, never a bare array. '
+            'Do not select an unrelated source just to fill the list.',
             json.dumps({**payload,'utterances':page},ensure_ascii=False))
         ids=validate(result,allowed)
+        if result.get('serialization_normalization'):
+            normalizations.append({'page':len(page_ids),'kind':result['serialization_normalization']})
         candidates.extend(i for i in ids if i not in candidates);page_ids.append([u['id'] for u in page])
     selected=candidates
     if len(candidates)>6:
@@ -130,4 +149,5 @@ def select_evidence_in_pages(complete_json, system, payload, page_size=24):
             'including conflicting evidence. Return at most six IDs, without inventing IDs.',
             json.dumps({**payload,'utterances':subset},ensure_ascii=False))
         selected=validate(result,set(candidates))
-    return {'utterance_ids':selected,'page_source_ids':page_ids,'candidate_ids':candidates}
+    return {'utterance_ids':selected,'page_source_ids':page_ids,'candidate_ids':candidates,
+            'serialization_normalizations':normalizations}
