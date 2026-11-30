@@ -1,0 +1,67 @@
+{
+  "backup": {
+    "status": "verified",
+    "archive_sha256": "33bf0f68d82110b38c1257d19bcc82ac0c54cbf2e5fb4df4ff1d1bc3e55a597f",
+    "archive_files": 721,
+    "cases_preserved": {
+      "challenge": 24,
+      "notes": 10,
+      "notes-v2": 10
+    },
+    "fixed_spans": 308,
+    "code_commit": "03fa0f714a1f623589e014589dbe9f2cf299551f"
+  },
+  "control_config": {
+    "protocol": "utterance_quote_audit_v1",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "adapter": null,
+    "mode": "challenge",
+    "cohort_sha256": "09e6183870159580b62bcea37ea6de96d0d111e6cef4d4bea5725deea6a4a5ac",
+    "cohort_cases": 24,
+    "module_sha256": "05b9127b22cbdc960c39330e3b12ee54f608606de6c9425b8c80ee6e0217e054",
+    "runner_sha256": "13ed5d70fbe1859816d7c0c6078604f880ca83f13afd13fcc7cb130d2f13c5df",
+    "shard": 0,
+    "shards": 2,
+    "seed": 42,
+    "precision": "float16",
+    "max_new_tokens": 4096,
+    "do_sample": false,
+    "packages": {
+      "torch": "2.11.0+cu126",
+      "transformers": "4.57.6",
+      "accelerate": "1.16.0"
+    }
+  },
+  "saved_note_config": {
+    "protocol": "fixed_note_spans_source_ids_v2",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "note_linking": "fixed-spans-v2",
+    "adapter": null,
+    "mode": "notes",
+    "cohort_sha256": "9a56a9a9dc80486b49625f33afc34329df69c0b47ef2dcb1719f3cc8eb3999ca",
+    "cohort_cases": 10,
+    "module_sha256": "1c608dc45a4630fee18468cd8d77327284625514f32a21c2fa1334e8bbaf3046",
+    "runner_sha256": "194f27f5dcdac38c423ad9aee07201746b54d61510e4b25b4038248d0b6ef296",
+    "shard": 0,
+    "shards": 2,
+    "seed": 42,
+    "precision": "float16",
+    "max_new_tokens": 4096,
+    "do_sample": false,
+    "packages": {
+      "torch": "2.11.0+cu126",
+      "transformers": "4.57.6",
+      "accelerate": "1.16.0"
+    }
+  },
+  "rechecked_locally": [
+    "Archive SHA256; safe members and all 44 case records",
+    "308 note spans, offsets and section text coverage",
+    "Exact source quote offsets and clinician approval state",
+    "Code SHA256 matched published commits",
+    "Counts recomputed from case records"
+  ],
+  "raw_notes_transcripts_and_prompts_published": false
+}

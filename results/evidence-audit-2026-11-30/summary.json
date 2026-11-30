@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-30",
+  "clinical_factuality_measured": false,
+  "clinician_approval_status": "pending",
+  "controlled_cases": {
+    "cases": 24,
+    "exact_expected_verdicts": 20,
+    "confusion_counts": {
+      "supported -> supported": 10,
+      "invalid_evidence -> invalid_evidence": 3,
+      "contradicted -> contradicted": 6,
+      "unsupported -> supported": 1,
+      "contradicted -> uncertain": 1,
+      "unsupported -> uncertain": 2,
+      "unsupported -> unsupported": 1
+    },
+    "false_supports": 1,
+    "scope": "Author-defined English controls, not independent clinical evaluation"
+  },
+  "whole_note_v1": {
+    "notes": 10,
+    "unresolved_notes": 10,
+    "parse_failures": 7,
+    "coverage_failures": 3
+  },
+  "fixed_spans_v2": {
+    "overall": {
+      "notes": 10,
+      "spans": 308,
+      "model_verdicts": {
+        "supported": 277,
+        "uncertain": 23,
+        "unsupported": 4,
+        "contradicted": 4
+      },
+      "numeric_flagged_spans": 18,
+      "supported_with_numeric_flags": 18,
+      "spans_with_automated_review_flags": 49,
+      "notes_with_automated_checks_clear": 0
+    },
+    "by_generation_approach": {
+      "direct": {
+        "notes": 5,
+        "spans": 145,
+        "model_verdicts": {
+          "supported": 133,
+          "uncertain": 8,
+          "unsupported": 2,
+          "contradicted": 2
+        },
+        "numeric_flagged_spans": 8,
+        "supported_with_numeric_flags": 8,
+        "spans_with_automated_review_flags": 20,
+        "notes_with_automated_checks_clear": 0
+      },
+      "hybrid": {
+        "notes": 5,
+        "spans": 163,
+        "model_verdicts": {
+          "supported": 144,
+          "unsupported": 2,
+          "uncertain": 15,
+          "contradicted": 2
+        },
+        "numeric_flagged_spans": 10,
+        "supported_with_numeric_flags": 10,
+        "spans_with_automated_review_flags": 29,
+        "notes_with_automated_checks_clear": 0
+      }
+    },
+    "note_text_coverage": "Verified by construction, not a model accuracy metric",
+    "selection": "First five valid saved outputs in filename order per approach; four encounters shared",
+    "scope": "Exploratory convenience sample without clinician labels; spans not independent atomic facts"
+  }
+}

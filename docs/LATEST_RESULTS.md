@@ -1,4 +1,11 @@
-# Team report handoff — 27 November 2026
+# Team report handoff — 30 November 2026
+
+New: [completed utterance-linked SOAP audit](../results/evidence-audit-2026-11-30/README.md).
+Twenty-four author-defined controls yielded 20 exact expected verdicts and one
+false support. Ten selected valid saved notes yielded 308 fixed spans: 277 model
+supported, 23 uncertain, 4 unsupported, 4 contradicted, plus 18 numeric alerts
+on supported spans. All ten notes require review. These are audit outputs, not
+clinical accuracy; the 27 November generation and ASR metrics below are unchanged.
 
 All results below are available as aggregate JSON/CSV in Git. Read these files without downloading models. Earlier dated snapshots remain historical records. Teammates with clean working trees can run `git pull --ff-only origin main`; preserve local edits before integrating.
 

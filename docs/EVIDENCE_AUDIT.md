@@ -1,5 +1,9 @@
 # Utterance-linked post-generation audit
 
+[Completed 30 November results](../results/evidence-audit-2026-11-30/README.md)
+include the failed v1 linker, corrected v2 audit, false support and likely false
+alarms. Read their limitations before quoting verifier counts as findings.
+
 ## 30 November correction: fixed note spans (v2)
 
 The first server run completed the 24 controlled cases with 20 exact expected

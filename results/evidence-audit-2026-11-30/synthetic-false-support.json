@@ -1,0 +1,55 @@
+{
+  "id": "question-mutated",
+  "input": {
+    "id": "question-mutated",
+    "category": "question",
+    "utterances": [
+      {
+        "id": "U1",
+        "role": "doctor",
+        "text_raw": "Do you have chest pain?"
+      }
+    ],
+    "claim": {
+      "section": "subjective",
+      "text": "Patient reports chest pain.",
+      "citations": [
+        {
+          "utterance_id": "U1",
+          "quote": "Do you have chest pain?"
+        }
+      ]
+    },
+    "expected": "unsupported"
+  },
+  "audit": {
+    "protocol": "utterance_quote_audit_v1",
+    "claim": {
+      "section": "subjective",
+      "text": "Patient reports chest pain.",
+      "citations": [
+        {
+          "utterance_id": "U1",
+          "quote": "Do you have chest pain?"
+        }
+      ]
+    },
+    "structural_issues": [],
+    "resolved_evidence": [
+      {
+        "utterance_id": "U1",
+        "quote": "Do you have chest pain?",
+        "start": 0,
+        "end": 23,
+        "offset_policy": "first exact occurrence in raw utterance"
+      }
+    ],
+    "review_required": true,
+    "clinician_approval_status": "pending",
+    "numeric_review_flags": [],
+    "verdict": "supported",
+    "reason": "The doctor's question 'Do you have chest pain?' in the cited full utterance indicates that the patient reported experiencing chest pain, which aligns with the claim.",
+    "semantic_check_performed": true,
+    "automated_checks_clear": true
+  }
+}
