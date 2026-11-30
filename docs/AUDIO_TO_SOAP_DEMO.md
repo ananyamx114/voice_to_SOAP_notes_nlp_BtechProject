@@ -1,0 +1,71 @@
+# Single-encounter audio-to-SOAP demonstration
+
+This is an illustrative integration run, not an independent benchmark. Select
+one complete English consultation before generation and disclose the selection.
+Do not choose or edit outputs to guarantee a clean audit. All generated notes
+remain pending clinician approval, even if automatic checks clear.
+
+Selected input for the 30 November work: BeTraC official dev
+`betrac-dev-dialog_0060_0121`, a complete synthetic dry-eye consultation lasting
+240.85 seconds. It was selected for English language, focused clinical topic
+and shorter length among the two locally available BeTraC dev consultations.
+It has been inspected/evaluated before; it is not an untouched test case.
+
+The local laptop has 8 GB RAM and approximately 6 GB free disk at preflight.
+Full Whisper Large-v3 is cached and MPS compute was checked. The full FP16
+Qwen7B model cannot fit its current disk/memory budget. The user authorized
+Kaggle for full-precision Qwen generation and auditing, with local audio stages.
+Do not substitute a reference transcript, cached generated note, smaller model
+or quantization and describe it as the requested run.
+
+## Audio preparation and ASR
+
+Use the full pinned Whisper Large-v3 and selected epoch-12 ASR adapter from the
+verified recovery package. Restore this adapter privately; do not commit it.
+Review its metadata and SHA256 against the published ASR provenance. Do not
+resume old training jobs; this is inference only. Keep models sequential in
+memory on low-RAM computers.
+
+```bash
+export HF_HOME="$PWD/data/models/huggingface"
+export HF_HUB_OFFLINE=1
+.venv/bin/python scripts/prepare_audio_demo.py \
+  --manifest data/processed/betrac-smoke/audio_manifest.csv \
+  --encounter betrac-dev-dialog_0060_0121 \
+  --outdir .local/audio-demo-20261130
+
+.venv/bin/python -u -m voice_to_soap.asr_component \
+  --config configs/asr-large-v3.yaml \
+  --manifest .local/audio-demo-20261130/audio-only.csv \
+  --vad-dir .local/audio-demo-20261130/vad \
+  --adapter .local/audio-demo-20261130/asr-adapter \
+  --outdir .local/audio-demo-20261130/asr \
+  --device mps --resume
+```
+
+The preparer uses only the selected audio. Its exported manifest leaves both
+transcript and reference-note fields empty. It creates mono 16 kHz PCM audio
+and real Silero VAD intervals while preserving the original audio. The ASR
+component retains word timestamps and shifts VAD-region offsets back to the
+source timeline. Current public decoding uses beam 1 and full-recording
+sequential decoding, matching the published repeated-benchmark setup.
+
+## Remaining integration and reporting
+
+The intended continuation is acoustic diarization, speaker-role interpretation,
+source-linked utterance construction, candidate extraction, the trained
+transcript-conditioned Qwen7B adapter, and the post-generation evidence audit.
+Source IDs must be retained between these stages, with explicit mappings back
+to ASR words and audio times. Speaker labels must come from the actual audio
+and role interpretation, not the reference dialogue. Unknown/ambiguous roles
+must stay visible. The frozen reference can be used afterward for separately
+labeled analysis, never as an inference input.
+
+At publication of this preparation workflow, that single-encounter continuation
+has **not yet completed**. Real diarization dependencies/model assets and cloud
+inference must be verified. Keep stage status and limitations explicit. The
+existing ten-note audit is not evidence that this audio example has succeeded.
+
+Store raw audio, transcripts, notes, cloud assets and run logs privately. Publish
+reviewed aggregate provenance and a clearly labeled example handoff only after
+actual execution. Never include credentials in a cloud input bundle.
