@@ -1,4 +1,26 @@
-# Latest report metrics — completed testing,27 November2026
+# Latest report metrics — completed testing, 30 November 2026
+
+## New: utterance-linked SOAP audit
+
+[Completed audit and interpretation](../results/evidence-audit-2026-11-30/README.md),
+[step-by-step implementation](VERIFICATION_WALKTHROUGH.md),
+[paper review and exact section edits](PAPER_REVIEW_2026-11-30.md).
+
+On 24 author-defined controls, 20 verdicts exactly matched expectations, including
+three deterministic structural rejections; one unsupported claim was falsely
+supported and three altered claims were marked uncertain. On ten selected valid
+saved notes, all 308 fixed spans were processed: 277 model-supported, 23 uncertain,
+four unsupported and four contradicted. Eighteen supported spans had numeric
+alerts, giving 49 distinct spans with automatic review flags. No note cleared
+all checks; clinician approval remains pending. These are audit behaviors, not
+clinical accuracy or confirmed error counts. Source IDs were assigned after
+generation, not evaluated through an original audio-to-note provenance chain.
+
+The extraction inventory quoted in the paper was independently recomputed on
+200 saved dialogues: [1,347 candidates and full counts](../results/clinical-extraction-2026-11-30/inventory.json).
+It remains an inventory, not precision/recall/F1.
+
+The completed 27 November generation and ASR evidence below is unchanged.
 
 Use [the completed Qwen7B comparison](../results/qwen7b-2026-11-27/README.md) and [the selected epoch 12 ASR paired benchmark](../results/asr-run3-test-2026-11-27/README.md). Earlier [26 November interim snapshots](../results/interim-2026-11-26/README.md) remain historical; their pending/partial statuses no longer describe the latest tests.
 

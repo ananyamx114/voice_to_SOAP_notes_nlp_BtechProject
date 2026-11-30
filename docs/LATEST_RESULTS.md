@@ -1,5 +1,9 @@
 # Team report handoff — 30 November 2026
 
+For paper/report writers: [exact verification walkthrough](VERIFICATION_WALKTHROUGH.md),
+[review of the four-page draft and section replacements](PAPER_REVIEW_2026-11-30.md),
+and [Overleaf fragments](PAPER_AUDIT_INSERTS_2026-11-30.tex).
+
 New: [completed utterance-linked SOAP audit](../results/evidence-audit-2026-11-30/README.md).
 Twenty-four author-defined controls yielded 20 exact expected verdicts and one
 false support. Ten selected valid saved notes yielded 308 fixed spans: 277 model

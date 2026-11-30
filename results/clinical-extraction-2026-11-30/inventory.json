@@ -1,0 +1,30 @@
+{
+  "date_recomputed": "2026-11-30",
+  "encounters": 200,
+  "candidate_mentions": 1347,
+  "by_assertion": {
+    "absent": 278,
+    "uncertain": 416,
+    "present": 622,
+    "historical": 31
+  },
+  "by_section_hint": {
+    "unknown": 697,
+    "subjective": 533,
+    "plan": 42,
+    "assessment": 57,
+    "objective": 18
+  },
+  "by_category": {
+    "symptom": 731,
+    "finding": 276,
+    "condition": 100,
+    "allergy": 189,
+    "medication": 14,
+    "procedure": 37
+  },
+  "clinical_correctness_measured": false,
+  "scope": "Rule-extracted inventory on the same 200 internal BeTraC test dialogues; no clinician gold labels",
+  "source_sha256": "c0a864cad0f42522f27747f7cbd4cf6d0e97e84d404ce01ca137ac116277b4dc",
+  "medication_lookup_sha256": "0de7a031be84b382a8aab320d563ab65c7e64d4babaf0d707adbcc50ef5e1b2c"
+}

@@ -1,5 +1,9 @@
 # Team setup: start here
 
+Paper/report handoff: [verification walkthrough](VERIFICATION_WALKTHROUGH.md),
+[30 November draft review](PAPER_REVIEW_2026-11-30.md), and
+[ready-to-copy Overleaf fragments](PAPER_AUDIT_INSERTS_2026-11-30.tex).
+
 New verification work: [utterance-linked post-generation audit](EVIDENCE_AUDIT.md)
 documents the implementation, fixed evaluation plan and two-GPU commands.
 [Completed audit results and observed verifier failures](../results/evidence-audit-2026-11-30/README.md)

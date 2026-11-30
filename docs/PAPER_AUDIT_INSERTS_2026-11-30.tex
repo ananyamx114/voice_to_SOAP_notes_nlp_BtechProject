@@ -1,0 +1,86 @@
+% Copy individual fragments into the indicated sections of the paper.
+% Do not input this whole file at one position: the fragments have different homes.
+% No additional algorithm, listing, or table packages are required.
+
+% SECTION III-C: replace the old Stage 7 paragraph.
+\paragraph{Stage 7: Source-linked audit and review.}
+Following note generation, we preserve the original four SOAP sections and
+partition their text deterministically into spans with section-specific
+character offsets. For each span, an unadapted Qwen2.5-7B-Instruct instance
+selects up to six relevant utterance identifiers from the matching transcript.
+The implementation resolves these identifiers, attaches the complete source
+utterances and checks reference integrity. A separate call to the same base
+model assesses whether the span is supported, unsupported, contradicted or
+uncertain, returning an explanation. Numeric tokens absent from cited
+utterances produce additional review alerts. Invalid references and technical
+failures remain explicit. The audit preserves note text rather than
+automatically revising it, and every note remains pending clinician approval.
+
+% SECTION IV: add after the existing SOAP training/evaluation design.
+\subsection{Source-Linked Audit Design}
+We evaluated 24 author-defined English controls covering faithful statements,
+semantic mutations and malformed citations. Expected labels were fixed before
+execution and excluded from model prompts. We separately audited the first
+five valid saved outputs in filename order from each generation approach;
+four encounters were shared. The verifier used the unadapted full FP16
+Qwen2.5-7B checkpoint with deterministic decoding, seed 42 and a
+4,096-new-token limit. The ten-note audit is exploratory and has no clinician
+reference labels. Source identifiers were assigned from the saved transcripts
+after generation; this is not an evaluated audio-to-note provenance chain.
+
+% SECTION V: add after generation results.
+\subsection{Source-Linked Audit Results}
+The controlled challenge yielded 20 exact expected verdicts out of 24 cases,
+including three deterministic structural rejections. Three altered claims
+received uncertain verdicts rather than their expected labels. One unsupported
+claim was falsely supported: a doctor's question, ``Do you have chest pain?'',
+was treated as evidence for ``Patient reports chest pain.'' This failure
+demonstrates that a valid source reference and a model support judgment do not
+guarantee factual support.
+
+The corrected saved-note audit processed 308 spans without unresolved verdicts
+(Table~\ref{tab:source-audit}). Eighteen numeric alerts occurred on spans the
+model otherwise called supported; together with 31 non-supported verdicts,
+these yielded 49 spans with automatic review flags. No note cleared every
+automatic check. These are verifier decisions, not clinician-confirmed errors.
+Inspection also revealed misleading judgments involving habitual versus current
+symptoms and planned tests versus available results. Text coverage and exact
+source copying are implementation properties, not clinical accuracy metrics.
+
+\begin{table}[t]
+\centering
+\caption{Automatic audit outcomes on ten selected valid generated notes.
+Transcript and Rule denote transcript-conditioned and rule-augmented generation.
+Counts are model decisions, not clinician labels.}
+\label{tab:source-audit}
+\small
+\begin{tabular}{lrrr}
+\hline
+Outcome & Transcript & Rule & Total \\
+\hline
+Notes & 5 & 5 & 10 \\
+Fixed spans & 145 & 163 & 308 \\
+Supported & 133 & 144 & 277 \\
+Uncertain & 8 & 15 & 23 \\
+Unsupported & 2 & 2 & 4 \\
+Contradicted & 2 & 2 & 4 \\
+Numeric alerts & 8 & 10 & 18 \\
+Any review flag & 20 & 29 & 49 \\
+\hline
+\end{tabular}
+\end{table}
+
+% SECTION VI: add to limitations; update older future-tense source-audit wording.
+The linker and semantic judge use separate calls to the same base model, so
+their errors can be correlated. Selected evidence can omit relevant context,
+fixed spans need not be atomic clinical assertions, and numeric alerts do not
+validate drug--dose associations or unit and sign interpretation. The audit
+subset excludes malformed generations and has no clinician labels; factual
+precision, omission recall and clinical error reduction remain unmeasured.
+
+% SECTION VII: integrate with the existing conclusion, rather than duplicating it.
+The source-linked audit makes support decisions and their evidence inspectable,
+while its observed false support and misleading review flags expose limits of
+model-based verification. The contribution is an executable, auditable review
+workflow and transparent component evaluation, rather than demonstrated clinical
+validity. Every generated note requires clinician approval.
