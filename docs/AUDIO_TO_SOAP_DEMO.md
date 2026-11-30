@@ -86,6 +86,12 @@ text, but omits redundant normalized copies, word-ID lists and timestamps. Those
 fields remain in the saved source records and audit artifacts. This is context
 compaction, not text truncation; the initial full metadata payload exceeded the
 demo's 16,384-token input-plus-output budget.
+The first cloud role-assignment attempt generated an overlong multi-speaker
+evidence list and exhausted its 1,024-token output limit. The corrected role
+interface handles one speaker at a time and accepts at most three same-speaker
+evidence IDs. Malformed or ungrounded role assignments remain unknown rather
+than aborting the note pipeline or borrowing reference roles. The failed attempt
+is retained privately and does not count as a successful demonstration.
 
 The intended continuation is acoustic diarization, speaker-role interpretation,
 source-linked utterance construction, candidate extraction, the trained

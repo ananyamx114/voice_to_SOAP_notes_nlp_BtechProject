@@ -1,5 +1,6 @@
 import unittest
-from voice_to_soap.audio_demo import group_words, facts_with_source_ids
+from unittest.mock import Mock
+from voice_to_soap.audio_demo import group_words, facts_with_source_ids, infer_demo_roles
 
 
 class AudioDemoTests(unittest.TestCase):
@@ -23,3 +24,19 @@ class AudioDemoTests(unittest.TestCase):
     def test_missing_word_time_is_not_invented(self):
         with self.assertRaises(ValueError):
             group_words([{"id": "W1", "start": None, "end": 2, "text_raw": "fever"}], [])
+
+    def test_bad_role_evidence_keeps_unknown_and_preserves_audio_links(self):
+        source=[{'id':'U1','speaker_id':'speaker_0','role':'unknown','text_raw':'No fever.',
+                 'start':1,'end':2,'asr_word_ids':['W1','W2']}]
+        llm=Mock();llm.complete_json.return_value={'role':'patient','evidence':['U999'],'reason':'Answer'}
+        updated,assignments=infer_demo_roles(llm,source)
+        self.assertEqual(updated[0]['role'],'unknown')
+        self.assertEqual(updated[0]['asr_word_ids'],['W1','W2'])
+        self.assertEqual(assignments[0]['status'],'unresolved')
+
+    def test_role_assignment_accepts_only_source_backed_interpretation(self):
+        source=[{'id':'U1','speaker_id':'speaker_0','role':'unknown','text_raw':'No fever.'}]
+        llm=Mock();llm.complete_json.return_value={'role':'patient','evidence':['U1'],'reason':'Symptom answer'}
+        updated,assignments=infer_demo_roles(llm,source)
+        self.assertEqual(updated[0]['role'],'patient')
+        self.assertEqual(assignments[0]['evidence'],['U1'])

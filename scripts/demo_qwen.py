@@ -11,11 +11,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from voice_to_soap.aci_soap import SYSTEM_PROMPT, SOAP_SECTIONS
-from voice_to_soap.audio_demo import facts_with_source_ids
+from voice_to_soap.audio_demo import facts_with_source_ids, infer_demo_roles
 from voice_to_soap.evidence_audit import audit_note_spans
 from voice_to_soap.io_utils import write_json
 from voice_to_soap.llm import parse_json
-from voice_to_soap.roles import assign_speaker_roles
 
 MODEL = "Qwen/Qwen2.5-7B-Instruct"
 REVISION = "a09a35458c702b33eeacc393d103063234e8bc28"
@@ -114,7 +113,7 @@ def main():
         raise ValueError("Demo protocol/input changed; use a new output directory")
     write_json(config_path, identity)
     backend = Backend(args.adapter, args.outdir)
-    utterances, roles = assign_speaker_roles(backend, utterances)
+    utterances, roles = infer_demo_roles(backend, utterances)
     write_json(args.outdir/'role-assignments.json', roles)
     write_json(args.outdir/'utterances.json', utterances)
     print("ROLES_COMPLETE", len(roles), flush=True)
