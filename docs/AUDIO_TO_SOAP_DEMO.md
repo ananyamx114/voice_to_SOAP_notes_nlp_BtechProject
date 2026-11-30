@@ -50,6 +50,10 @@ component retains word timestamps and shifts VAD-region offsets back to the
 source timeline. Current public decoding uses beam 1 and full-recording
 sequential decoding, matching the published repeated-benchmark setup.
 
+The completed local ASR pass produced 707 timestamped chunks from this 240.85 s
+recording in 172.88 s, with no timestamp warnings. No reference text was supplied
+to the ASR run, so its runtime summary does not report a WER score.
+
 ## Remaining integration and reporting
 
 Install the real acoustic diarization backend separately, preserving the ASR
@@ -62,7 +66,21 @@ into Git or cloud datasets.
 python3 -m venv .local/diarization-demo-venv
 .local/diarization-demo-venv/bin/python -m pip install \
   -r requirements-diarization-demo.txt
+
+HF_HOME="$PWD/data/models/huggingface" \
+  .local/diarization-demo-venv/bin/python scripts/demo_diarize.py \
+  --audio .local/audio-demo-20261130/prepared.wav \
+  --output .local/audio-demo-20261130/diarization.json
 ```
+
+`scripts/demo_qwen.py` runs the selected transcript-conditioned Qwen7B adapter
+and audit on two T4 cards with full FP16 weights split across the cards. It
+disables the SOAP adapter for role assignment and evidence auditing, retaining
+the unadapted verifier. Note generation has a declared 2,048-new-token budget;
+role/link/judge calls have 1,024. These differ from the 200-example experiment's
+1,024-token note budget and the earlier audit runner's 4,096-token cap. Do not
+mix their outputs or claim identical experiment protocols. Inference failures
+are preserved rather than repaired or excluded. No training takes place.
 
 The intended continuation is acoustic diarization, speaker-role interpretation,
 source-linked utterance construction, candidate extraction, the trained
