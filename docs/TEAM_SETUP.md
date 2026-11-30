@@ -1,5 +1,9 @@
 # Team setup: start here
 
+New verification work: [utterance-linked post-generation audit](EVIDENCE_AUDIT.md)
+documents the implementation, fixed evaluation plan and two-GPU commands.
+GPU results are pending; the audit does not confer clinical approval.
+
 Completed testing: [27 November ASR paired benchmark](../results/asr-run3-test-2026-11-27/README.md) and [all three Qwen7B test stages](../results/qwen7b-2026-11-27/README.md). These supersede earlier pending-test statuses.
 
 
