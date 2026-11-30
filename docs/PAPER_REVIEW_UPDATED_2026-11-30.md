@@ -89,6 +89,12 @@ that ROUGE-L is a runtime source-support check.
 
 ## Useful final refinements
 
+- Add a repository/artifact pointer in the implementation or reproducibility
+  paragraph. The paper calls the framework reproducible but does not currently
+  link its code and aggregate results. Use
+  `https://github.com/ananyamx114/voice_to_SOAP_notes_nlp_BtechProject`
+  and identify the dated experiment artifacts; do not imply that private model
+  backups or raw dialogues are bundled in Git.
 - In the abstract, “three successive multilingual LoRA experiments covering
   English, Hindi and Marathi” is clearer than language that could be read as
   one separately trained adapter per language.

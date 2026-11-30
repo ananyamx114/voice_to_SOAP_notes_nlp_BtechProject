@@ -3,7 +3,6 @@ import argparse
 import base64
 from collections import Counter
 import csv
-import html
 import json
 from pathlib import Path
 
@@ -22,11 +21,21 @@ def main():
     note = json.loads((cloud/'soap-original.json').read_text())
     if audit['original_note'] != note or audit['clinician_approval_status'] != 'pending':
         raise ValueError('Note identity/approval state mismatch')
+    if any(c['verdict']=='unresolved' for c in audit['claims']):
+        raise ValueError('The audit still has unresolved technical failures; do not present it as a completed demo')
+    if len(audit['claims'])!=completed['spans']:
+        raise ValueError('Audit/summary span counts differ')
     utterances = audit['utterances']
     words = {w['id']: w for w in json.loads((local/'asr-words.json').read_text())}
     for u in utterances:
         if not u['asr_word_ids'] or any(wid not in words for wid in u['asr_word_ids']):
             raise ValueError('Missing ASR word provenance')
+        original=[words[wid] for wid in u['asr_word_ids']]
+        if (' '.join(w['text_raw'].strip() for w in original)!=u['text_raw']
+                or min(w['start'] for w in original)!=u['start'] or max(w['end'] for w in original)!=u['end']):
+            raise ValueError('Utterance text/audio times differ from the original ASR word chain')
+    if Counter(w for u in utterances for w in u['asr_word_ids'])!=Counter(words.keys()):
+        raise ValueError('ASR words were duplicated or dropped')
     sources = {u['id']: u for u in utterances}
     out.mkdir(parents=True, exist_ok=True)
     lines = ['# Audio-to-SOAP demonstration', '',
