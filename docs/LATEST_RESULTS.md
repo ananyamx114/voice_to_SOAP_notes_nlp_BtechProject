@@ -3,6 +3,7 @@
 For paper/report writers: [exact verification walkthrough](VERIFICATION_WALKTHROUGH.md),
 [review of the four-page draft and section replacements](PAPER_REVIEW_2026-11-30.md),
 and [Overleaf fragments](PAPER_AUDIT_INSERTS_2026-11-30.tex).
+Latest draft feedback: [review of the updated five-page paper](PAPER_REVIEW_UPDATED_2026-11-30.md).
 
 New: [completed utterance-linked SOAP audit](../results/evidence-audit-2026-11-30/README.md).
 Twenty-four author-defined controls yielded 20 exact expected verdicts and one
