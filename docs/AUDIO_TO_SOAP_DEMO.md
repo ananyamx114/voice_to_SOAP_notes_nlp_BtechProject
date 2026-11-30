@@ -81,6 +81,11 @@ role/link/judge calls have 1,024. These differ from the 200-example experiment's
 1,024-token note budget and the earlier audit runner's 4,096-token cap. Do not
 mix their outputs or claim identical experiment protocols. Inference failures
 are preserved rather than repaired or excluded. No training takes place.
+The linker prompt retains every source utterance's ID, role, speaker and raw
+text, but omits redundant normalized copies, word-ID lists and timestamps. Those
+fields remain in the saved source records and audit artifacts. This is context
+compaction, not text truncation; the initial full metadata payload exceeded the
+demo's 16,384-token input-plus-output budget.
 
 The intended continuation is acoustic diarization, speaker-role interpretation,
 source-linked utterance construction, candidate extraction, the trained

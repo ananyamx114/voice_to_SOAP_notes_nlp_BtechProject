@@ -53,6 +53,8 @@ class Backend:
             "adapter_sha256": ADAPTER_SHA, "precision": "float16", "quantized": False,
             "device_map": mapping, "generation_adapter": "selected transcript-conditioned LoRA",
             "role_and_audit_adapter": "disabled; unadapted base", "seed": 42,
+            "linker_source_fields": ["id", "role", "speaker_id", "text_raw"],
+            "time_and_word_provenance": "retained in original utterance records; not repeated in linker prompt",
             "note_max_new_tokens": 2048, "audit_max_new_tokens": 1024,
             "scope": "Single illustrative audio case, not the 200-example generation protocol"})
         from importlib.metadata import version
@@ -83,6 +85,16 @@ class Backend:
         return raw
 
     def complete_json(self, system, user):
+        # Keep the complete source text but avoid repeating word-level metadata
+        # (15k+ redundant tokens for this case) in every evidence-selection call.
+        # audit_note_spans still preserves the original complete source records.
+        if user.lstrip().startswith("{"):
+            payload = json.loads(user)
+            if "note_span" in payload and "utterances" in payload:
+                payload["utterances"] = [
+                    {k: u[k] for k in ("id", "role", "speaker_id", "text_raw") if k in u}
+                    for u in payload["utterances"]]
+                user = json.dumps(payload, ensure_ascii=False)
         return parse_json(self.complete(system, user))
 
 
