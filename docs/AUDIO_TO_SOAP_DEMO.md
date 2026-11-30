@@ -52,6 +52,18 @@ sequential decoding, matching the published repeated-benchmark setup.
 
 ## Remaining integration and reporting
 
+Install the real acoustic diarization backend separately, preserving the ASR
+environment. This environment needs its own Hugging Face access to the gated
+Community-1 model; the user has previously accepted access on their own account.
+Reuse the existing local credential store through `HF_HOME`; do not copy tokens
+into Git or cloud datasets.
+
+```bash
+python3 -m venv .local/diarization-demo-venv
+.local/diarization-demo-venv/bin/python -m pip install \
+  -r requirements-diarization-demo.txt
+```
+
 The intended continuation is acoustic diarization, speaker-role interpretation,
 source-linked utterance construction, candidate extraction, the trained
 transcript-conditioned Qwen7B adapter, and the post-generation evidence audit.

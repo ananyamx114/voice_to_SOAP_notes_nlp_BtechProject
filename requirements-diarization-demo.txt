@@ -1,0 +1,4 @@
+# Install in an isolated environment: pyannote 4.0.3 pins torch/torchaudio 2.8.
+# Do not install over the verified local Whisper environment.
+pyannote.audio==4.0.3
+soundfile>=0.12
