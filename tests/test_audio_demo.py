@@ -36,7 +36,9 @@ class AudioDemoTests(unittest.TestCase):
 
     def test_role_assignment_accepts_only_source_backed_interpretation(self):
         source=[{'id':'U1','speaker_id':'speaker_0','role':'unknown','text_raw':'No fever.'}]
-        llm=Mock();llm.complete_json.return_value={'role':'patient','evidence':['U1'],'reason':'Symptom answer'}
+        llm=Mock();llm.complete_json.return_value={'role':'patient','evidence':['U1'],'reason':'Symptom answer',
+                                                'speaker_id':'invented_other_speaker'}
         updated,assignments=infer_demo_roles(llm,source)
         self.assertEqual(updated[0]['role'],'patient')
         self.assertEqual(assignments[0]['evidence'],['U1'])
+        self.assertEqual(assignments[0]['speaker_id'],'speaker_0')

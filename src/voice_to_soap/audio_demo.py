@@ -83,11 +83,14 @@ def infer_demo_roles(llm, utterances):
             if (not isinstance(evidence,list) or len(evidence)>3
                     or any(not isinstance(uid,str) or uid not in valid_ids for uid in evidence)):
                 raise ValueError('Role evidence must contain at most three same-speaker source IDs')
+            if len(set(evidence)) != len(evidence):
+                raise ValueError('Role evidence must not duplicate IDs')
             if response['role'] != 'unknown' and not evidence:
                 raise ValueError('A known role requires source evidence')
             if not isinstance(response.get('reason'),str) or not response['reason'].strip():
                 raise ValueError('Role explanation missing')
-            assignments.append({'speaker_id':speaker,**response,'status':'model_assessed'})
+            assignments.append({'speaker_id':speaker,'role':response['role'],'evidence':evidence,
+                                'reason':response['reason'],'status':'model_assessed'})
         except (ValueError,RuntimeError) as exc:
             assignments.append({'speaker_id':speaker,'role':'unknown','evidence':[],
                                 'reason':str(exc),'status':'unresolved'})
