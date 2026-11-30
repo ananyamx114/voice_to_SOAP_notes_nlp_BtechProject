@@ -1,5 +1,57 @@
 # Utterance-linked post-generation audit
 
+## 30 November correction: fixed note spans (v2)
+
+The first server run completed the 24 controlled cases with 20 exact expected
+verdicts and one false support (a question treated as confirmed symptoms).
+Three non-matching verdicts were uncertain. On the ten saved notes, all ten
+whole-note linking attempts failed: seven parsing errors and three text-coverage
+errors. Sampled responses ended at EOS below the output limit. Do not describe
+those failures as unsupported clinical claims, or assume token exhaustion caused
+them. These observations were supplied in the server logs; preserve their files.
+
+`--note-linking fixed-spans-v2` fixes the linking interface without changing the
+semantic-verifier prompt. Python now splits each section into immutable spans
+and saves their original character offsets. Newlines and sentence whitespace
+before capital letters define boundaries; decimal points are retained. Spans
+may still be compound assertions or abbreviation fragments, not clinical atoms.
+The model selects up to six source IDs for one span at a time; Python copies
+the full raw utterances as evidence. Exact quote matching in this mode is an
+integrity check by construction, **not measured quotation-generation accuracy**.
+Full-text coverage is also by construction, not a model-performance result.
+
+Malformed links fail per span rather than discarding the whole note. Unknown
+IDs remain errors, empty selections remain missing evidence, and model failures
+remain unresolved. All units stay in the audit. Prompt/response caching allows
+interrupted notes to reuse completed model calls. Malformed cached responses
+remain failures; no silent retry changes a result. Each completed span prints
+`SPAN_AUDITED` so progress is visible during a note. Every note still requires
+clinician approval. The previously demonstrated question error remains a known
+semantic limitation; this change does not establish that it has been fixed.
+
+After pulling the fix, use **new** output directories and logs. Do not rerun or
+overwrite `.local/verification/notes` or `.local/verification/challenge` with
+changed code. No model download is needed:
+
+```bash
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 .venv/bin/python -u \
+  scripts/qwen7b/audit_evidence.py --mode notes --note-linking fixed-spans-v2 \
+  --input .local/verification/notes.jsonl --shard 0 --shards 2 \
+  --output .local/verification/notes-v2 \
+  >> .local/verification/notes-v2-0.log 2>&1
+```
+
+Run shard 1 on physical GPU 3 in a separate tmux window with log
+`notes-v2-1.log`. Once both finish:
+
+```bash
+.venv/bin/python scripts/qwen7b/summarize_evidence.py \
+  --input-root .local/verification/notes-v2 \
+  --output .local/verification/notes-v2-summary.json
+```
+
+The sections below describe the original v1 protocol and evaluation context.
+
 This is a separate audit stage for the completed four-section Qwen experiments.
 It preserves the generated note, proposes source links after generation, checks
 those links, and requests a semantic judgment from the unadapted full FP16 pinned

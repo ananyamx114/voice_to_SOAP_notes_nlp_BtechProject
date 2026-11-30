@@ -1,7 +1,8 @@
 import unittest
 from unittest.mock import Mock
 
-from voice_to_soap.evidence_audit import audit_claim, audit_note, source_index, validate_note_claims
+from voice_to_soap.evidence_audit import (audit_claim, audit_note, audit_note_spans,
+                                        fixed_note_spans, source_index, validate_note_claims)
 
 
 class EvidenceAuditTests(unittest.TestCase):
@@ -69,6 +70,44 @@ class EvidenceAuditTests(unittest.TestCase):
                        [{"section": "subjective", "text": "Fever denied."}]):
             with self.assertRaises(ValueError):
                 validate_note_claims(note, {"claims": claims})
+
+    def test_fixed_spans_preserve_decimals_punctuation_and_offsets(self):
+        note = dict(subjective='  No fever. Headache persists!\n- "Quoted" symptom.  ',
+                    objective="", assessment="", plan="Take 0.5 mg daily.\nReview later.")
+        spans = fixed_note_spans(note)
+        self.assertEqual(len(spans), 5)
+        self.assertEqual(spans[3]["text"], "Take 0.5 mg daily.")
+        for span in spans:
+            self.assertEqual(note[span["section"]][span["note_start"]:span["note_end"]], span["text"])
+        self.assertEqual(len(validate_note_claims(note, {"claims": spans})), 5)
+
+    def test_bad_link_does_not_discard_other_note_spans(self):
+        note = dict(subjective="", objective="", assessment="", plan="Take 5 mg daily. No fever.")
+        self.llm.complete_json.side_effect = [ValueError("Malformed link response"),
+            {"utterance_ids": ["U1"]}, {"verdict": "supported", "reason": "Source agrees"}]
+        progress = []
+        result = audit_note_spans(note, self.sources, self.llm, on_claim=progress.append)
+        self.assertEqual([c["verdict"] for c in result["claims"]], ["unresolved", "supported"])
+        self.assertEqual(len(progress), 2)
+        self.assertEqual(result["original_note"], note)
+        self.assertTrue(result["review_required"])
+        self.assertFalse(result["automated_checks_clear"])
+        self.assertEqual(result["claims"][1]["resolved_evidence"][0]["quote"], self.sources[0]["text_raw"])
+
+    def test_unknown_selected_id_is_not_dropped(self):
+        note = dict(subjective="No fever.", objective="", assessment="", plan="")
+        self.llm.complete_json.return_value = {"utterance_ids": ["U99"]}
+        result = audit_note_spans(note, self.sources, self.llm)
+        self.assertEqual(result["claims"][0]["verdict"], "invalid_evidence")
+        self.assertIn("unknown_utterance_id", result["claims"][0]["structural_issues"])
+        self.llm.complete_json.assert_called_once()
+
+    def test_empty_selected_ids_remain_visible(self):
+        note = dict(subjective="No fever.", objective="", assessment="", plan="")
+        self.llm.complete_json.return_value = {"utterance_ids": []}
+        result = audit_note_spans(note, self.sources, self.llm)
+        self.assertEqual(len(result["claims"]), 1)
+        self.assertEqual(result["claims"][0]["verdict"], "invalid_evidence")
 
 
 if __name__ == "__main__":

@@ -7,14 +7,13 @@ import json
 import os
 from pathlib import Path
 import sys
-import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 os.environ.setdefault("HF_HOME", str(ROOT / ".local/huggingface"))
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
-from voice_to_soap.evidence_audit import PROTOCOL, audit_claim, audit_note
+from voice_to_soap.evidence_audit import PROTOCOL, SPAN_PROTOCOL, audit_claim, audit_note, audit_note_spans
 from voice_to_soap.llm import parse_json
 
 MODEL = "Qwen/Qwen2.5-7B-Instruct"
@@ -92,6 +91,13 @@ class TransformersJudge:
             device_map={"": 0}, attn_implementation="sdpa").eval()
 
     def complete_json(self, system, user):
+        key = hashlib.sha256(json.dumps([system, user], ensure_ascii=False).encode()).hexdigest()
+        cached = self.log_dir / (key + ".json")
+        if cached.exists():
+            call = json.loads(cached.read_text())
+            if call["system"] != system or call["user"] != user:
+                raise ValueError("Model call cache identity mismatch")
+            return parse_json(call["raw_response"])
         inputs = self.tokenizer.apply_chat_template(
             [{"role": "system", "content": system}, {"role": "user", "content": user}],
             tokenize=True, add_generation_prompt=True, return_tensors="pt").to("cuda:0")
@@ -102,7 +108,7 @@ class TransformersJudge:
                                          max_new_tokens=4096, do_sample=False,
                                          pad_token_id=self.tokenizer.eos_token_id)
         raw = self.tokenizer.decode(output[0, inputs.shape[-1]:], skip_special_tokens=True)
-        write(self.log_dir / f"{uuid.uuid4().hex}.json", {
+        write(cached, {
             "system": system, "user": user, "raw_response": raw,
             "input_tokens": inputs.shape[-1], "generated_tokens": output.shape[-1] - inputs.shape[-1],
             "ended_with_eos": output[0, -1].item() == self.tokenizer.eos_token_id,
@@ -114,6 +120,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--download-only", action="store_true")
     parser.add_argument("--mode", choices=("challenge", "notes"), default="challenge")
+    parser.add_argument("--note-linking", choices=("whole-note-v1", "fixed-spans-v2"), default="whole-note-v1")
     parser.add_argument("--input", type=Path, help="Private JSONL: id, original_note, utterances")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--shard", type=int, default=0)
@@ -141,7 +148,9 @@ def main():
     destination.mkdir(parents=True, exist_ok=True)
     lock = (destination / "run.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    config = {"protocol": PROTOCOL, "model_id": MODEL, "revision": REVISION,
+    protocol = SPAN_PROTOCOL if args.mode == "notes" and args.note_linking == "fixed-spans-v2" else PROTOCOL
+    config = {"protocol": protocol, "model_id": MODEL, "revision": REVISION,
+              "note_linking": args.note_linking,
               "adapter": None, "mode": args.mode, "cohort_sha256": cohort_sha, "cohort_cases": len(cases),
               "module_sha256": hashlib.sha256((ROOT / "src/voice_to_soap/evidence_audit.py").read_bytes()).hexdigest(),
               "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -167,8 +176,13 @@ def main():
             if judge is None:
                 judge = TransformersJudge(snapshot, destination / "model-calls")
             try:
-                audit = (audit_claim(case["claim"], case["utterances"], judge) if args.mode == "challenge"
-                         else audit_note(case["original_note"], case["utterances"], judge))
+                if args.mode == "challenge":
+                    audit = audit_claim(case["claim"], case["utterances"], judge)
+                elif args.note_linking == "fixed-spans-v2":
+                    audit = audit_note_spans(case["original_note"], case["utterances"], judge,
+                        on_claim=lambda c: print("SPAN_AUDITED", case["id"], c["claim"]["claim_id"], c["verdict"], flush=True))
+                else:
+                    audit = audit_note(case["original_note"], case["utterances"], judge)
             except (ValueError, RuntimeError) as exc:
                 audit = {"verdict": "unresolved", "error": str(exc), "review_required": True,
                          "clinician_approval_status": "pending"}
@@ -176,7 +190,7 @@ def main():
             write(path, record)
         records.append(record)
         print("AUDITED", case["id"], record["audit"].get("verdict", "note"), flush=True)
-    summary = {"protocol": PROTOCOL, "cases": len(records), "mode": args.mode,
+    summary = {"protocol": protocol, "cases": len(records), "mode": args.mode,
                "clinical_factuality_measured": False, "clinician_approval_status": "pending"}
     if args.mode == "challenge":
         summary["confusion_counts"] = dict(Counter(
