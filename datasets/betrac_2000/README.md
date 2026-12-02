@@ -1,30 +1,29 @@
-# Prepared BeTraC-2000
+# BeTraC-2000 preparation and attribution
 
-`prepared.zip` contains 1,600 train, 200 validation and 200 internal-test
-encounters selected from official BeTraC training data, with seed 42.
-These are synthetic conversations and references, not clinically validated data.
-The archive contains only files beneath `data/processed/betrac_2000/`, including
-split hashes, selection/validation reports and source attribution. It contains
-no audio, raw training archives, model weights or environment files.
+The source corpus and generated dataset ZIP are not included in the current
+Git tree. Rebuild the 1,600/200/200 internal split from the official synthetic
+BeTraC training source using the pinned configuration and existing builder:
 
-After pulling the matching repository code, extract from the repository root:
-
-```powershell
-.\.venv\Scripts\python.exe -m zipfile -e datasets/betrac_2000/prepared.zip .
+```bash
+PYTHONPATH=src python -m voice_to_soap.betrac_dataset
 ```
 
-Use this on a fresh clone; preserve existing prepared files if you have local
-changes. Verify the archive using `prepared.zip.sha256` and each split using
-the embedded `split_manifest.json` before training.
+See [full preparation instructions](../../docs/BETRAC_2000_MIGRATION.md),
+[configuration](../../configs/betrac_2000.json), and
+[restoration](../../docs/ARTIFACTS_AND_RESTORE.md). The builder downloads official
+training shards into ignored storage, checks data and sequence limits, retains
+original references and mapping warnings, and refuses partial substitute splits.
+It needs suitable dependencies, disk space and the pinned tokenizer.
 
-The standalone facts cap was removed with user approval; complete DIRECT and
-HYBRID training sequences still fit 4,096 tokens without truncation. Transcript
-and SOAP limits remain 2,200 and 700 tokens. See
-`docs/BETRAC_2000_MIGRATION.md` for methodology and limitations.
+The existing `prepared.zip.sha256` is the historical checksum of the former
+prepared archive. It is not an automatic download URL or a promise that a new
+ZIP's container bytes match. Validate reconstructed splits against their manifest.
+The Qwen DGX helper expects a locally obtained/recreated archive under that name;
+see its runbook for this explicitly private input contract.
 
-Source: BeTraC/betrac-2026, revision
-96f7b94e662dac0d1394cfdf55e8b8ae81422663. Distributed under CC BY 4.0;
-preserve SOURCE_DATASET_CARD.md and its Labrak et al. (Interspeech 2026)
-citation. Our changes are deterministic selection, splitting, speaker-label
-conversion and the repository's existing heuristic SOAP mapping. Original text
-is retained in the records. No training result is implied.
+Source: BeTraC/betrac-2026 revision
+96f7b94e662dac0d1394cfdf55e8b8ae81422663, CC BY 4.0. Preserve
+[SOURCE_DATASET_CARD.md](SOURCE_DATASET_CARD.md) and its Labrak et al.
+(Interspeech 2026) attribution. Our processing selects eligible encounters,
+shuffles/splits with seed42, converts speaker labels and heuristically maps
+reference notes into four SOAP fields. These are not clinician gold labels.

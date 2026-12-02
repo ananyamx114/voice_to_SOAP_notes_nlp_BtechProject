@@ -1,5 +1,9 @@
 # Team report handoff — 30 November 2026
 
+Final project navigation: [results index](../results/README.md),
+[complete audio example](../results/audio-demo-2026-11-30/WORKING_EXAMPLE.md),
+[final academic deliverables](../reports/README.md).
+
 For paper/report writers: [exact verification walkthrough](VERIFICATION_WALKTHROUGH.md),
 [review of the four-page draft and section replacements](PAPER_REVIEW_2026-11-30.md),
 and [Overleaf fragments](PAPER_AUDIT_INSERTS_2026-11-30.tex).
@@ -29,7 +33,7 @@ The ASR decoder improvement is measured on validation, with the same selected ad
 
 Qwen DIRECT improves text overlap while producing more invalid JSON. Report both findings. Thirteen DIRECT failures are consistent with the 1,024-token output budget truncating a JSON string; this motivates validation-selected output-budget/format experiments. HYBRID now has a complete test result:0.378346 failure-aware ROUGE-L and83.5% validity. It improves overlap over the pretrained control but trails DIRECT. On160 common-valid pairs their overlap scores are close; excess HYBRID invalid outputs account for much of the full-set gap. Lower validation loss did not predict a test-generation advantage.
 
-BeTraC notes are synthetic and heuristically mapped. Two SOAP internal-test encounters occur in ASR training; exclude or separate them in future independent audio-to-SOAP claims. No end-to-end evaluation or clinical factuality/clinician validation has completed. Every note requires clinician approval.
+BeTraC notes are synthetic and heuristically mapped. Two SOAP internal-test encounters occur in ASR training; exclude or separate them in future independent audio-to-SOAP claims. One previously inspected synthetic English audio-to-note demonstration completed on 30 November; independent end-to-end performance and clinician validation remain unmeasured. Every note requires clinician approval.
 
 ## Source and reproducibility
 

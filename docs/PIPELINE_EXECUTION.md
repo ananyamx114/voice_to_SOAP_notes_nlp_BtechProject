@@ -1,3 +1,5 @@
+> Historical development record. Start with the [final project overview](../README.md) and [completed results](../results/README.md) for current status.
+
 # Run real pipeline sections, then integrate the complete system
 
 Start the independent model-stage sequence with

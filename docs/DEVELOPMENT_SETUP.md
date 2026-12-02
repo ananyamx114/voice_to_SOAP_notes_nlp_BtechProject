@@ -1,3 +1,5 @@
+> Historical development record. Start with the [final project overview](../README.md) and [completed results](../results/README.md) for current status.
+
 # Development setup
 
 For current teammate onboarding, use [TEAM_SETUP.md](TEAM_SETUP.md). Diarization

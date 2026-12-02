@@ -1,3 +1,5 @@
+> Historical development record. Start with the [final project overview](../README.md) and [completed results](../results/README.md) for current status.
+
 # Voice-to-SOAP Project Guide
 
 This guide explains the project's goal, what the code currently does, how its

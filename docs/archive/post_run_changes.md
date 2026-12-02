@@ -49,7 +49,7 @@ only one or two recordings each. Treat them as diagnostic evidence, not stable
 clinical accuracy estimates. The report correctly cautions that the validation
 base and adapter ran on different backends; the matched CUDA test is the
 stronger base-versus-adapter comparison. Full provenance is in
-[run2 results](results/asr-lora-run2/README.md).
+[run2 results](../../results/asr-lora-run2/README.md).
 
 ### BeTraC-2000 Qwen2.5-0.5B DIRECT versus HYBRID
 
@@ -94,14 +94,14 @@ The pilot therefore does not show a LoRA improvement. On the 103 common-valid
 pairs, the reported LoRA-minus-base mean difference is -0.00469. Only 26/67
 training and 8/20 validation examples were used because longer examples were
 skipped. These heuristic ACI-Bench targets and results must remain separate
-from the BeTraC experiment. See the [ACI-Bench pilot record](results/aci-bench-pilot/README.md).
+from the BeTraC experiment. See the [ACI-Bench pilot record](../../results/aci-bench-pilot/README.md).
 
 ### Other reported components
 
 - **VAD:** Two synthetic recordings yielded 97 and 83 regions. All 180 exported
   WAVs passed format and interval checks. Speech-labelled fractions were about
   91.7% and 88.4%; without manually reviewed boundaries, these are not recall
-  or accuracy scores. See [VAD results](results/component-01-vad/README.md).
+  or accuracy scores. See [VAD results](../../results/component-01-vad/README.md).
 - **Candidate facts:** 1,347 candidates were saved over 200 encounters; 10
   encounters had none. Unknown section was assigned to 697/1,347 (about 51.7%);
   416 assertions were uncertain, 278 absent, and 14 candidates were medication.
@@ -115,7 +115,7 @@ from the BeTraC experiment. See the [ACI-Bench pilot record](results/aci-bench-p
 
 ### ASR experiment progression
 
-The earlier [run1 experiment](results/asr-lora-run1/README.md) trained for
+The earlier [run1 experiment](../../results/asr-lora-run1/README.md) trained for
 three epochs / 90 updates on 472 segments. Its paired test improved WER in
 three of six groups, regressed in two, and tied in one; Marathi CER regressed
 despite a WER improvement. The report's run2 was a larger experiment: 1,644
@@ -125,7 +125,7 @@ These are separate experiments, not evidence that more training uniformly
 improves results; their provenance and evaluation conditions should stay
 attached to each table.
 
-The repository's [26 November interim snapshot](results/interim-2026-11-26/README.md)
+The repository's [26 November interim snapshot](../../results/interim-2026-11-26/README.md)
 adds a separate 4,501-segment / 12.03-hour ASR continuation. It selected epoch
 10 on macro-language validation WER:
 
@@ -164,7 +164,7 @@ The 7B DIRECT score is a promising observation, but it is not directly
 comparable to the PDF's 0.5B results: the model and experiment differ, and the
 7B evaluation is incomplete. Finish and compare the same encounters under
 matched conditions before making an improvement claim. Preserve this
-distinction in the [current interim report](results/interim-2026-11-26/README.md).
+distinction in the [current interim report](../../results/interim-2026-11-26/README.md).
 
 ## Report changes recommended from the evidence
 
@@ -187,7 +187,7 @@ distinction in the [current interim report](results/interim-2026-11-26/README.md
    status says the terminology table is empty and translation is not a
    completed, evaluated subsystem. Either cite measured implementation
    evidence or describe them as planned/prototype work. See
-   [pipeline execution status](docs/PIPELINE_EXECUTION.md).
+   [pipeline execution status](../../docs/PIPELINE_EXECUTION.md).
 6. Describe transcript citations as provenance for what was said, not proof
    that a statement is clinically true. Make clear there is no clinician-
    reviewed quality result, and every generated note remains pending clinician

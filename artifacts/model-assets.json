@@ -1,0 +1,24 @@
+{
+  "release": "https://github.com/ananyamx114/voice_to_SOAP_notes_nlp_BtechProject/releases/tag/project-completion-2026-12-02",
+  "assets": [
+    {
+      "name": "voice-to-soap-trained-models-2026-12-02.tar.gz",
+      "url": "https://github.com/ananyamx114/voice_to_SOAP_notes_nlp_BtechProject/releases/download/project-completion-2026-12-02/voice-to-soap-trained-models-2026-12-02.tar.gz",
+      "bytes": 372419728,
+      "sha256": "17a0f311ddb066137e4e45340e1c80da12d95d744842f6d250b8ec775acecdb5",
+      "files": 84,
+      "inventory_url": "https://github.com/ananyamx114/voice_to_SOAP_notes_nlp_BtechProject/releases/download/project-completion-2026-12-02/trained-models.inventory.json"
+    },
+    {
+      "name": "voice-to-soap-historical-asr-adapters-2026-12-02.tar.gz",
+      "url": "https://github.com/ananyamx114/voice_to_SOAP_notes_nlp_BtechProject/releases/download/project-completion-2026-12-02/voice-to-soap-historical-asr-adapters-2026-12-02.tar.gz",
+      "bytes": 91794478,
+      "sha256": "f4cb7efc12d9f123a74c4e21851cc5d692bbac151b3ee42a4c98d508a1be9fe3",
+      "files": 36,
+      "inventory_url": "https://github.com/ananyamx114/voice_to_SOAP_notes_nlp_BtechProject/releases/download/project-completion-2026-12-02/historical-adapters.inventory.json"
+    }
+  ],
+  "base_models_not_included": true,
+  "datasets_not_included": true,
+  "clinician_approval_required": true
+}

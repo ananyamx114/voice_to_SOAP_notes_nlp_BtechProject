@@ -1,3 +1,5 @@
+> Historical development record. Start with the [final project overview](../README.md) and [completed results](../results/README.md) for current status.
+
 # Voice-to-SOAP: Progress So Far
 
 ## Interim ASR continuation and Qwen7B report handoff (26 November 2026)
@@ -275,7 +277,7 @@ Measured results on four clips:
 
 The Hindi result contains substantial repetition/error and must not be treated
 as acceptable clinical performance. Full results are in the ignored local
-[ASR metrics](../data/outputs/asr-validation/metrics.json).
+ASR metrics (`../data/outputs/asr-validation/metrics.json`, ignored local artifact).
 
 #### VAD
 
@@ -314,7 +316,7 @@ py scripts\project.py cli diarize-audio `
 ```
 
 The 30-second pyannote run succeeded and wrote speaker segments to the ignored
-local [diarization result](../data/outputs/diarization-validation-30s.json).
+local diarization result (`../data/outputs/diarization-validation-30s.json`, ignored local artifact).
 The full 7.6-minute CPU run was stopped after roughly 12 minutes without
 producing a result; no full-recording quality claim is made.
 
@@ -353,7 +355,7 @@ The local model responded, but both encounters failed schema validation:
 2. One generated fact used unsupported entity type `finding`.
 
 The pipeline correctly recorded failed encounter entries in the ignored local
-[run log](../data/outputs/soap-transcript-validation/run.jsonl) rather than
+run log (`../data/outputs/soap-transcript-validation/run.jsonl`, ignored local artifact) rather than
 presenting invalid facts or an unsafe SOAP note as successful output.
 
 ### Current limitations

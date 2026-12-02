@@ -26,6 +26,7 @@ def main():
     if len(audit['claims'])!=completed['spans']:
         raise ValueError('Audit/summary span counts differ')
     utterances = audit['utterances']
+    selection=json.loads((local/'selection.json').read_text())
     words = {w['id']: w for w in json.loads((local/'asr-words.json').read_text())}
     for u in utterances:
         if not u['asr_word_ids'] or any(wid not in words for wid in u['asr_word_ids']):
@@ -42,6 +43,9 @@ def main():
              '**Automatically audited; clinician approval pending.**', '',
              'One previously inspected synthetic English BeTraC consultation. '
              'This is an illustrative integration example, not clinical validation.', '',
+             'Audio source: [BeTraC 2026 Synth-DoPaCo](https://huggingface.co/datasets/BeTraC/betrac-2026), '
+             f"{selection['encounter_id']}, CC BY 4.0. Audio was converted to mono 16 kHz; "
+             'the transcript and SOAP note shown here are model outputs, not the dataset reference note.', '',
              '## Original generated SOAP note', '']
     for section, text in note.items():
         lines += [f'### {section.title()}', '', text, '']
@@ -72,7 +76,8 @@ def main():
         'Evidence is relative to ASR text; recognition errors can propagate. '
         'No clinician adjudication has been performed. The note is not automatically revised.', '']
     (out/'DEMO_REPORT.md').write_text('\n'.join(lines))
-    summary = {**completed, 'asr_words':len(words),'utterance_speaker_counts':dict(Counter(u['speaker_id'] for u in utterances)),
+    summary = {**completed, 'encounter_id':selection['encounter_id'],
+               'asr_words':len(words),'utterance_speaker_counts':dict(Counter(u['speaker_id'] for u in utterances)),
                'utterance_role_counts':dict(Counter(u['role'] for u in utterances)),
                'source_word_links_checked':True,'clinician_approval_status':'pending'}
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
@@ -82,6 +87,7 @@ def main():
 <style>body{font:16px system-ui;margin:24px;background:#f5f7fa;color:#16202a}header,article{background:white;padding:18px;border-radius:10px;margin-bottom:14px}h1{font-size:25px}.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pending{background:#fff0cb;padding:12px}.claim{border-left:4px solid #768ba3;padding:12px;margin:12px 0;white-space:pre-wrap}.flag{border-color:#b65e16}.selected{background:#fff0cb}.source{padding:10px;border-bottom:1px solid #ddd;white-space:pre-wrap}button{margin:4px;padding:6px;cursor:pointer}pre{white-space:pre-wrap;font:inherit}audio{width:100%}@media(max-width:800px){.columns{display:block}}</style>
 <header><h1>Audio → SOAP → source evidence</h1><p class="pending">Automatically audited. Clinician approval pending. Model verdicts are not clinical validation.</p>
 <p>Previously inspected synthetic English consultation. Select a source ID to inspect its ASR text and play the corresponding audio.</p>
+<p>Audio: <a href="https://huggingface.co/datasets/BeTraC/betrac-2026">BeTraC 2026 Synth-DoPaCo</a>, CC BY 4.0; converted to mono 16 kHz. Transcript and note are model-generated outputs.</p>
 <audio id="audio" controls src="data:audio/wav;base64,AUDIO"></audio><p id="stats"></p></header>
 <div class="columns"><div><article><h2>Original generated SOAP note</h2><div id="note"></div></article><article><h2>Model review decisions</h2><div id="claims"></div></article></div>
 <article><h2>Source utterances</h2><p>IDs, roles, source times and ASR word links are retained. Roles are model interpretations.</p><div id="sources"></div></article></div>

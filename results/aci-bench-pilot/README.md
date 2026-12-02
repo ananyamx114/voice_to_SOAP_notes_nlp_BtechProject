@@ -5,10 +5,10 @@ These are results and prepared data from the exploratory Mac pilot using
 
 ## Dataset source and attribution
 
-The included `data/processed/aci-bench-soap/{train,validation,test}.jsonl`
-files and the dialogues/reference notes embedded in prediction outputs are
-derived from ACI-BENCH, released under the Creative Commons Attribution 4.0
-International (CC BY 4.0) license. The SOAP fields in the prepared files are
+The historical prepared splits and prediction files were derived from
+ACI-BENCH, released under the Creative Commons Attribution 4.0 International
+(CC BY 4.0) license. Corpus and per-example prediction files were removed from
+the current tree during finalization; aggregate results remain. The SOAP fields in the prepared files are
 our heuristic transformation of the source notes, not original ACI-BENCH SOAP
 annotations.
 
@@ -23,8 +23,8 @@ Please attribute the source dataset and cite:
 - Dataset download: https://figshare.com/articles/dataset/aci-bench-corpus_zip/22494601
 - License: https://creativecommons.org/licenses/by/4.0/
 
-The prediction JSONL files repeat full dialogue and reference-note text for
-each test encounter; they are included to make this experiment inspectable.
+Historical prediction JSONL files repeated full dialogue and reference-note
+text. They remain in older Git history, not the current versioned tree.
 They are research artifacts, not clinical advice or approved patient-care
 notes. Do not infer that the predictions are safe or factually supported.
 
@@ -41,7 +41,13 @@ training encounters and 8 of 20 validation encounters because longer sequences
 were skipped on the Mac rather than truncated. This experiment does not
 demonstrate an improvement from LoRA and is not suitable for clinical use.
 
-Aggregate metrics, data-preparation counts, and per-encounter predictions are
-in this directory. The prepared source examples are in
-`../../data/processed/aci-bench-soap/`. Reproduce predictions using the
-commands in the project README and the ACI-BENCH source dataset.
+Aggregate metrics and data-preparation counts remain here. Obtain the original
+ACI-BENCH dataset from the attributed source, then rebuild the heuristic targets:
+
+```bash
+PYTHONPATH=src python -m voice_to_soap.aci_soap prepare --dataset-dir data/raw/aci-bench/aci-bench-corpus/challenge_data --output-dir data/processed/aci-bench-soap
+```
+
+Use `python -m voice_to_soap.aci_soap --help` for training/evaluation commands.
+The source data and trained pilot adapter are separate prerequisites; aggregate
+results alone do not restore original prediction text.

@@ -1,3 +1,5 @@
+> Historical development record. Start with the [final project overview](../README.md) and [completed results](../results/README.md) for current status.
+
 # Repository audit and implementation plan
 
 Subsequent status: main commit `751da5a` fixed clinician-approval flag separation.

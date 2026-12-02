@@ -1,57 +1,10 @@
-# Team setup: start here
+# Team setup
 
-Paper/report handoff: [verification walkthrough](VERIFICATION_WALKTHROUGH.md),
-[30 November draft review](PAPER_REVIEW_2026-11-30.md), and
-[ready-to-copy Overleaf fragments](PAPER_AUDIT_INSERTS_2026-11-30.tex).
-
-New verification work: [utterance-linked post-generation audit](EVIDENCE_AUDIT.md)
-documents the implementation, fixed evaluation plan and two-GPU commands.
-[Completed audit results and observed verifier failures](../results/evidence-audit-2026-11-30/README.md)
-are available. The audit does not confer clinical approval.
-
-Completed testing: [27 November ASR paired benchmark](../results/asr-run3-test-2026-11-27/README.md) and [all three Qwen7B test stages](../results/qwen7b-2026-11-27/README.md). These supersede earlier pending-test statuses.
-
-
-Latest verified handoff: [27 November report-ready results](LATEST_RESULTS.md), including completed Qwen training/tests and Whisper decoder diagnostics.
-
-
-This is the reproducible handoff for teammates and their Codex sessions. The
-deliverable is the complete local Voice-to-SOAP pipeline. The repository is
-still under development; use the status below to distinguish completed work
-from remaining integration. Everyone uses their own accounts and local clone,
-and the team has explicitly chosen to collaborate on `main`.
-
-Latest report handoff: [26 November interim metrics](../results/interim-2026-11-26/README.md)
-and [what to quote in the report](REPORT_METRICS.md). This dated snapshot does not
-replace older completed experiments or establish end-to-end clinical quality.
-
-New ASR work: [numeric-safe scoring, diagnostics and balanced-data experiments](ASR_IMPROVEMENT_WORK.md).
-Published scores keep their original protocol. New inference scores identify
-`numeric_indic_v2`; historical trainer configs remain reproducible under v1.
-
-The user reviewed the completed ASR work and authorized publication on
-15 November 2026. Publish only code, portable setup and aggregate results;
-preserve local artifacts and teammate updates. Future user-requested publication
-holds must still be honored.
-
-The latest local execution record is documented in
-[PROGRESS_SO_FAR.md](PROGRESS_SO_FAR.md).
-For the prepared direct Qwen LoRA transcript-to-SOAP run on Kaggle, see
-[KAGGLE_TEXT_TO_SOAP.md](KAGGLE_TEXT_TO_SOAP.md).
-
-The expanded ASR run completed five epochs and all 71 selected paired CUDA
-recordings. Its [report and measured results](../results/asr-lora-run2/README.md)
-show three WER gains and three regressions; read the
-[ASR-to-SOAP handoff](ASR_TEAM_HANDOFF.md) before integrating with the Qwen stage.
-The shared [ASR results index](../results/asr/README.md) matches the team's stage
-folders; [ASR_RESOURCES.md](ASR_RESOURCES.md) inventories model/data pins,
-dependencies, downloaded resources, compute, and reproduction commands.
-
-Kaggle CLI authentication and checkpoint-preserving ASR GPU migration are
-documented in [KAGGLE_ASR.md](KAGGLE_ASR.md). Local training must be confirmed
-paused before exporting its optimizer checkpoint; keep all transfers private.
-Before resuming local ASR, check for `.local/kaggle-asr/migration.local.json`:
-an active cloud continuation must not be duplicated by restarting the old source.
+For final project status use the [root README](../README.md),
+[completed results](../results/README.md), [final deliverables](../reports/README.md)
+and [artifact restoration](ARTIFACTS_AND_RESTORE.md). The rest of this file
+provides portable setup and individual Hugging Face/Kaggle authentication.
+Earlier experiment states in dated runbooks are historical.
 
 ## Instructions for a teammate's Codex
 

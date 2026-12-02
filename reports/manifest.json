@@ -1,0 +1,23 @@
+{
+  "archived_date": "2026-12-02",
+  "documents": [
+    {
+      "path": "presentation.pdf",
+      "original_filename": "Voice_to_SOAP_Presentation.pdf",
+      "bytes": 324578,
+      "sha256": "65b5c21fa4d4f98662ed92370d1dd6b3dd39beb3aaea6fc4738caf3e3c655238"
+    },
+    {
+      "path": "final-report.pdf",
+      "original_filename": "BTech_final_report.pdf",
+      "bytes": 4690608,
+      "sha256": "6ac93fefbdeb394a572a7beba6e446378f22b130e75b2579d3afc11dd7d7c498"
+    },
+    {
+      "path": "final-paper.pdf",
+      "original_filename": "final_btech_paper.pdf",
+      "bytes": 174544,
+      "sha256": "c0adffbfe648c5685dcfb4c720a9996073d7b1bc2605c21d7d7c43ceee73c3e7"
+    }
+  ]
+}

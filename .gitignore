@@ -26,6 +26,9 @@ access_token
 *.pt
 *.pth
 *.ckpt
+# Generated corpora and legacy per-example outputs are obtained separately.
+datasets/**/*.zip
+results/aci-bench-pilot/*-predictions.jsonl
 /FinalYearProjects_Report_Format_2025_26__1_.pdf
 /main.tex
 /chapters/
